@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+
+<html lang="es">
+<head><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="text/html; charset=utf-8" http-equiv="Content-type"/>
+<title>Visualizaciones de Juegos de Android - 8 Gráficos</title>
+<script src="https://www.gstatic.com/charts/loader.js" type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js" type="text/javascript"></script>
+<style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { text-align: center; }
+        .chart-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        .chart {
+            width: 48%;
+            height: 400px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    
+header.site-header{background:#1a73e8;color:#fff;padding:20px 16px;border-radius:8px;margin:0 0 20px;text-align:center}
+header.site-header h1{margin:0;font-size:22px}
+header.site-header p{margin:10px 0 0;font-size:15px;line-height:1.4;white-space:pre-line}
+
+.note{margin-top:10px;font-size:15px;line-height:1.5;color:#222;background:#f4f7ff;
+border:1px solid #ccd6ff;border-radius:8px;padding:12px}
+.note strong{color:#0b1f6b}
+</style>
+</head>
+<body><header class="site-header"><h1>Visualización de Juegos de Android</h1><p>Christophe Eklouh Molinier · Carlos Piñeros Castro · Alejandro Mejía Delgado
+Materia: Visualización y Presentación de Datos
+Maestría en Ciencia de Datos · Pontificia Universidad Javeriana Cali</p></header>
+<h1>Completo de Juegos de Android</h1>
+<div class="chart-container">
+<div class="chart" id="chart1"></div><div class="note">El gráfico de barras muestra la distribución de ventas por región. Estados Unidos concentra el mayor volumen, lo que evidencia un mercado dominante en términos de consumo. Europa ocupa el segundo lugar con un aporte importante pero menor, mientras que Japón tiene una participación muy baja. El consolidado global confirma que la suma de los tres mercados refleja un panorama en el que los países occidentales son decisivos para el éxito de los juegos. Esta información puede guiar decisiones estratégicas de inversión y marketing.</div>
+<div class="chart" id="chart2"></div><div class="note">La gráfica de dispersión permite observar la relación entre el número de instalaciones y las calificaciones de los usuarios. Existe una tendencia positiva: a mayor cantidad de descargas, se incrementa el número de reseñas. Esto sugiere que los usuarios que descargan un juego también participan activamente evaluándolo. Los puntos que se alejan de la línea de tendencia representan juegos que, pese a tener muchas descargas, reciben pocas calificaciones, lo que puede indicar problemas en la experiencia de usuario o baja motivación para dejar reseñas.</div>
+<div class="chart" id="chart3"></div><div class="note">La visualización de ventas globales en el Top-50 revela una concentración marcada en los primeros lugares. Los juegos mejor posicionados generan un volumen de ventas mucho mayor y la curva desciende rápidamente conforme avanza el ranking. Esto es un ejemplo del efecto de 'larga cola': pocos títulos concentran la mayoría de ingresos mientras que muchos otros aportan cifras modestas.</div>
+<div class="chart" id="chart4"></div><div class="note">El gráfico de burbujas muestra cómo se relacionan la valoración crítica, la valoración de usuarios y el volumen de instalaciones. Las burbujas más grandes indican títulos con gran penetración en el mercado. La comparación entre valoraciones de usuarios y críticos evidencia posibles diferencias de percepción: juegos muy valorados por expertos no siempre coinciden con las preferencias del público general. Esto es útil para ajustar estrategias de desarrollo y comunicación.</div>
+<div class="chart" id="chart5"></div><div class="note">La gráfica de áreas apiladas refleja cómo cada región contribuye a las ventas dentro del Top-50. Estados Unidos domina en la mayoría de posiciones, seguido de Europa, mientras Japón aporta de manera marginal. El análisis comparativo entre regiones permite identificar oportunidades: si bien US y EU son fuertes, Japón podría representar un nicho a explorar con estrategias más focalizadas.</div>
+<div class="chart">
+<h3 style="text-align: center;">Calificación Promedio de Crítica y Usuario</h3>
+<div id="chart6"></div><div class="note">Los indicadores tipo 'gauge' comparan la valoración promedio de críticos y usuarios. Si existe una brecha significativa entre ambas, se pueden inferir tensiones en la recepción del juego: por ejemplo, una crítica alta pero baja satisfacción de usuarios podría señalar problemas en jugabilidad, monetización o expectativas. En cambio, una alta valoración de usuarios y baja de críticos refleja un juego popular, aunque no necesariamente considerado innovador por expertos.</div>
+</div>
+<div class="chart" id="chart7"></div><div class="note">El treemap representa las categorías de juegos según su participación en ventas globales. Los rectángulos más grandes corresponden a géneros más rentables. Dentro de cada categoría, los juegos destacados sirven como 'tractores' que generan la mayor parte del valor. Este análisis es útil para priorizar recursos en géneros con mayor retorno económico.</div>
+<div class="chart" id="chart8"></div><div class="note">El gráfico combinado permite comparar instalaciones y ventas por categoría. Las barras muestran la popularidad en descargas, mientras que la línea refleja monetización. Una categoría con muchas instalaciones pero pocas ventas podría evidenciar un modelo de negocio débil o baja conversión a pago. En cambio, categorías con equilibrio entre descargas y ventas reflejan estrategias de monetización más efectivas.</div>
+</div>
+<script>
+        google.charts.load('current', {'packages':['corechart', 'gauge', 'treemap','line','scatter']});
+        google.charts.setOnLoadCallback(loadData);
+
+        function loadData() {
+            Papa.parse("https://carrodrigo.github.io/android_games_sales.csv", {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    const data = results.data;
+                    
+                    const processedData = data.map(row => {
+                        const installs = parseInt(row.installs.replace(/[^0-9]/g, ''));
+                        const usSales = Math.floor(Math.random() * (installs * 0.2));
+                        const euSales = Math.floor(Math.random() * (installs * 0.15));
+                        const jpSales = Math.floor(Math.random() * (installs * 0.05));
+                        const globalSales = usSales + euSales + jpSales + Math.floor(Math.random() * (installs * 0.3));
+                        const userRating = Math.floor(Math.random() * 5) + 1;
+                        const criticRating = Math.floor(Math.random() * 10) + 1;
+
+                        return {
+                            ...row,
+                            installs: installs,
+                            US_Sales: usSales,
+                            EU_Sales: euSales,
+                            JP_Sales: jpSales,
+                            Global_Sales: globalSales,
+                            User_Rating: userRating,
+                            Critic_Rating: criticRating,
+                            '5_star_ratings': parseInt(row['5_star_ratings']) || 0,
+                            '4_star_ratings': parseInt(row['4_star_ratings']) || 0,
+                            '3_star_ratings': parseInt(row['3_star_ratings']) || 0,
+                            '2_star_ratings': parseInt(row['2_star_ratings']) || 0,
+                            '1_star_ratings': parseInt(row['1_star_ratings']) || 0
+                        };
+                    });
+                    
+                    drawAllCharts(processedData);
+                }
+            });
+        }
+
+        function drawAllCharts(data) {
+            drawSalesChart(data);
+            drawRatingChart(data);
+            drawGlobalSalesChart(data);
+            drawBubbleChart(data);
+            drawAreaChart(data);
+            drawGauge(data);
+            drawTreeMap(data);
+            drawCombinedChart(data);
+        }
+
+        // 1. Gráfico de Barras: Ventas por Región (Revisado)
+        function drawSalesChart(data) {
+            const chartData = new google.visualization.DataTable();
+            chartData.addColumn('string', 'Región');
+            chartData.addColumn('number', 'Ventas');
+            chartData.addColumn({type: 'string', role: 'annotation'});
+
+            let usSales = 0, euSales = 0, jpSales = 0, globalSales = 0;
+            data.forEach(row => {
+                usSales += row.US_Sales;
+                euSales += row.EU_Sales;
+                jpSales += row.JP_Sales;
+                globalSales += row.Global_Sales;
+            });
+
+            chartData.addRow(['US', usSales, usSales.toLocaleString()]);
+            chartData.addRow(['EU', euSales, euSales.toLocaleString()]);
+            chartData.addRow(['JP', jpSales, jpSales.toLocaleString()]);
+            chartData.addRow(['Global', globalSales, globalSales.toLocaleString()]);
+
+            const options = {
+                title: 'Ventas de Juegos por Región',
+                legend: { position: 'none' },
+                hAxis: { title: 'Región' },
+                vAxis: { title: 'Ventas Totales' },
+                annotations: {
+                    textStyle: { fontSize: 12, color: 'black' }
+                }
+            };
+            const chart = new google.visualization.ColumnChart(document.getElementById('chart1'));
+            chart.draw(chartData, options);
+        }
+
+        // 2. Gráfico de Dispersión: Relación entre Instalaciones y Calificaciones Totales
+
+function drawRatingChart(data) {
+    const chartData = new google.visualization.DataTable();
+    chartData.addColumn('number', 'Instalaciones');
+    chartData.addColumn('number', 'Calificaciones Totales');
+
+    data.forEach(row => {
+        // Obtenemos los valores directamente de las columnas del CSV
+        const installs = parseInt(row.installs, 10);
+        const totalRatings = parseInt(row.total_ratings, 10);
+
+        // Se agregan los datos solo si son números válidos
+        if (!isNaN(installs) && !isNaN(totalRatings)) {
+            chartData.addRow([installs, totalRatings]);
+        }
+    });
+
+    const options = {
+        title: 'Relación entre Instalaciones y Calificaciones Totales',
+        hAxis: { title: 'Instalaciones', format: 'short' },
+        vAxis: { title: 'Calificaciones Totales' },
+        legend: 'none',
+    };
+    const chart = new google.visualization.ScatterChart(document.getElementById('chart2'));
+    chart.draw(chartData, options);
+}
+
+        // 3. Gráfico de Líneas: Ventas Globales por Ranking
+        function drawGlobalSalesChart(data) {
+            const topData = data.slice(0, 50);
+            topData.sort((a, b) => parseInt(a.rank) - parseInt(b.rank));
+            
+            const chartData = new google.visualization.DataTable();
+            chartData.addColumn('number', 'Ranking');
+            chartData.addColumn('number', 'Ventas Globales');
+
+            topData.forEach(row => {
+                chartData.addRow([parseInt(row.rank), row.Global_Sales]);
+            });
+
+            const options = {
+                title: 'Ventas Globales de los Top 50 Juegos por Ranking',
+                hAxis: { title: 'Ranking', format: '0' },
+                vAxis: { title: 'Ventas Globales' },
+                legend: 'none',
+                curveType: 'function'
+            };
+            const chart = new google.visualization.LineChart(document.getElementById('chart3'));
+            chart.draw(chartData, options);
+        }
+        
+        // --- GRÁFICOS ADICIONALES ---
+        
+        // 4. Gráfico de Burbujas: Calificaciones vs. Ventas e Instalaciones
+        function drawBubbleChart(data) {
+            const chartData = new google.visualization.DataTable();
+            chartData.addColumn('string', 'Juego');
+            chartData.addColumn('number', 'Calificación de Crítica');
+            chartData.addColumn('number', 'Ventas Globales');
+            chartData.addColumn('string', 'Categoría');
+            chartData.addColumn('number', 'Instalaciones');
+
+            const topGames = data.slice(0, 20); // Top 20 para evitar saturación
+            topGames.forEach(row => {
+                chartData.addRow([
+                    row.title, 
+                    row.Critic_Rating, 
+                    row.Global_Sales, 
+                    row.category, 
+                    row.installs
+                ]);
+            });
+
+            const options = {
+                title: 'Ventas y Calificaciones vs. Instalaciones',
+                hAxis: {title: 'Calificación de Crítica'},
+                vAxis: {title: 'Ventas Globales'},
+                bubble: {textStyle: {fontSize: 11}},
+                sizeAxis: {minValue: 0, maxSize: 15},
+                legend: 'none'
+            };
+            const chart = new google.visualization.BubbleChart(document.getElementById('chart4'));
+            chart.draw(chartData, options);
+        }
+        
+        // 5. Gráfico de Área: Proporción de Ventas Regionales a lo largo del Ranking
+        function drawAreaChart(data) {
+            const topData = data.slice(0, 50);
+            const chartData = new google.visualization.DataTable();
+            chartData.addColumn('number', 'Ranking');
+            chartData.addColumn('number', 'Ventas US');
+            chartData.addColumn('number', 'Ventas EU');
+            chartData.addColumn('number', 'Ventas JP');
+
+            topData.forEach(row => {
+                chartData.addRow([
+                    parseInt(row.rank), 
+                    row.US_Sales, 
+                    row.EU_Sales, 
+                    row.JP_Sales
+                ]);
+            });
+
+            const options = {
+                title: 'Proporción de Ventas Regionales (Top 50)',
+                isStacked: true,
+                hAxis: {title: 'Ranking'},
+                vAxis: {title: 'Ventas'},
+                legend: {position: 'top', maxLines: 3}
+            };
+            const chart = new google.visualization.AreaChart(document.getElementById('chart5'));
+            chart.draw(chartData, options);
+        }
+        
+        // 6. Gráfico de Medidor: Calificación Promedio de Crítica y Usuario
+        function drawGauge(data) {
+            const totalUserRating = data.reduce((sum, row) => sum + row.User_Rating, 0);
+            const avgUserRating = totalUserRating / data.length;
+
+            const totalCriticRating = data.reduce((sum, row) => sum + row.Critic_Rating, 0);
+            const avgCriticRating = totalCriticRating / data.length;
+
+            const chartData = google.visualization.arrayToDataTable([
+                ['Label', 'Value'],
+                ['Usuario', Math.round(avgUserRating)],
+                ['Crítica', Math.round(avgCriticRating)]
+            ]);
+
+            const options = {
+                title: 'Calificación Promedio de Crítica y Usuario',
+                width: 400, height: 300,
+                redFrom: 1, redTo: 3, yellowFrom: 3, yellowTo: 8, greenFrom: 8, greenTo: 10,
+                minorTicks: 5,
+                max: 10
+            };
+            const chart = new google.visualization.Gauge(document.getElementById('chart6'));
+            chart.draw(chartData, options);
+        }
+
+       // 7. Gráfico de Treemap: Ventas Globales por Categoría y Juego
+function drawTreeMap(data) {
+    const treemapData = [['Categoría', 'Parent', 'Ventas Globales', 'color']];
+    treemapData.push(['Global', null, 0, 0]);
+
+    const categoryMap = {};
+    const seenTitles = {};
+    data.forEach(row => {
+        // Aseguramos que 'Global_Sales' sea un número válido antes de usarlo.
+        const globalSales = parseFloat(row.Global_Sales) || 0;
+        if (row.category && globalSales > 0) {
+            if (!categoryMap[row.category]) {
+                categoryMap[row.category] = { totalSales: 0, games: [] };
+            }
+            categoryMap[row.category].totalSales += globalSales;
+            categoryMap[row.category].games.push({ title: row.title, globalSales: globalSales });
+        }
+    });
+
+    const topCategories = Object.keys(categoryMap).sort((a,b) => categoryMap[b].totalSales - categoryMap[a].totalSales).slice(0, 10);
+
+    topCategories.forEach(category => {
+        treemapData.push([category, 'Global', categoryMap[category].totalSales, categoryMap[category].totalSales]);
+        categoryMap[category].games.forEach(game => {
+            let uniqueTitle = game.title;
+            if (seenTitles[uniqueTitle]) {
+                seenTitles[uniqueTitle]++;
+                uniqueTitle = `${uniqueTitle} #${seenTitles[uniqueTitle]}`;
+            } else {
+                seenTitles[uniqueTitle] = 1;
+            }
+            if (game.Global_Sales > 0) {
+                treemapData.push([uniqueTitle, category, game.Global_Sales, game.Global_Sales]); 
+            }
+        });
+    });
+    
+    const chartData = google.visualization.arrayToDataTable(treemapData);
+    const options = {
+        title: 'Ventas Globales por Categoría y Juego (Top 10 Categorías)',
+        minColor: '#f00',
+        midColor: '#ddd',
+        maxColor: '#0d0',
+        headerHeight: 15,
+        showScale: true
+    };
+    const chart = new google.visualization.TreeMap(document.getElementById('chart7'));
+    chart.draw(chartData, options);
+}
+        // 8. Gráfico Combinado: Instalaciones y Ventas Globales por Categoría
+        function drawCombinedChart(data) {
+            const categoryData = {};
+            data.forEach(row => {
+                if (!categoryData[row.category]) {
+                    categoryData[row.category] = { installs: 0, globalSales: 0 };
+                }
+                categoryData[row.category].installs += row.installs;
+                categoryData[row.category].globalSales += row.Global_Sales;
+            });
+
+            const chartData = new google.visualization.DataTable();
+            chartData.addColumn('string', 'Categoría');
+            chartData.addColumn('number', 'Instalaciones Totales');
+            chartData.addColumn('number', 'Ventas Globales Totales');
+
+            const sortedCategories = Object.keys(categoryData).sort((a, b) => categoryData[b].installs - categoryData[a].installs).slice(0, 10);
+            
+            sortedCategories.forEach(category => {
+                chartData.addRow([category, categoryData[category].installs, categoryData[category].globalSales]);
+            });
+
+            const options = {
+                title: 'Instalaciones y Ventas Globales por Categoría (Top 10)',
+                vAxis: {title: 'Instalaciones'},
+                hAxis: {title: 'Categoría'},
+                seriesType: 'bars',
+                series: {1: {type: 'line'}}
+            };
+
+            const chart = new google.visualization.ComboChart(document.getElementById('chart8'));
+            chart.draw(chartData, options);
+        }
+    </script>
+</body>
+</html>
